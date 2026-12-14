@@ -330,7 +330,11 @@ func (s *NtlmCertsrv) obtainCaCertificate(certPage string, expectedContentType s
 		log.Error(err, "ADCS Certserv error")
 		return "", err
 	}
-	defer res1.Body.Close()
+	defer func() {
+		if err := res1.Body.Close(); err != nil {
+			log.Error(err, "Failed to close ADCS Certserv response")
+		}
+	}()
 	body, err := io.ReadAll(res1.Body)
 	if err != nil {
 		log.Error(err, "Cannot read ADCS Certserv response")
@@ -363,7 +367,11 @@ func (s *NtlmCertsrv) obtainCaCertificate(certPage string, expectedContentType s
 		log.Error(err, "ADCS Certserv error")
 		return "", err
 	}
-	defer res2.Body.Close()
+	defer func() {
+		if err := res2.Body.Close(); err != nil {
+			log.Error(err, "Failed to close ADCS Certserv response")
+		}
+	}()
 
 	if res2.StatusCode == http.StatusOK {
 		ct := res2.Header.Get("content-type")

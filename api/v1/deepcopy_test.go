@@ -66,7 +66,7 @@ func newFullAdcsRequest() *AdcsRequest {
 		},
 		Spec: AdcsRequestSpec{
 			CSRPEM: []byte("csr-bytes"),
-			IssuerRef: cmmeta.ObjectReference{
+			IssuerRef: cmmeta.IssuerReference{
 				Kind:  "AdcsIssuer",
 				Name:  "issuer-name",
 				Group: "adcs.certmanager.csf.nokia.com",

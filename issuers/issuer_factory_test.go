@@ -14,8 +14,8 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 
+	api "github.com/americancode/adcs-issuer/api/v1"
 	cmmeta "github.com/cert-manager/cert-manager/pkg/apis/meta/v1"
-	api "github.com/djkormo/adcs-issuer/api/v1"
 )
 
 // validCABundle is a small self-signed x509 certificate in PEM format, valid
@@ -75,7 +75,7 @@ func validSecret(name, namespace string) *corev1.Secret {
 func TestGetIssuerUnsupportedKind(t *testing.T) {
 	f := newTestFactory(t)
 
-	issuer, err := f.GetIssuer(context.Background(), cmmeta.ObjectReference{Kind: "Bogus", Name: "foo"}, "default")
+	issuer, err := f.GetIssuer(context.Background(), cmmeta.IssuerReference{Kind: "Bogus", Name: "foo"}, "default")
 
 	assert.Nil(t, issuer)
 	assert.EqualError(t, err, "unsupported issuer kind Bogus")
@@ -95,7 +95,7 @@ func TestGetIssuerRoutesToAdcsIssuer(t *testing.T) {
 	f := newTestFactory(t, adcsIssuer, secret)
 
 	for _, kind := range []string{"adcsissuer", "AdcsIssuer"} {
-		issuer, err := f.GetIssuer(context.Background(), cmmeta.ObjectReference{Kind: kind, Name: "my-issuer"}, "default")
+		issuer, err := f.GetIssuer(context.Background(), cmmeta.IssuerReference{Kind: kind, Name: "my-issuer"}, "default")
 		assert.NoError(t, err)
 		assert.NotNil(t, issuer)
 		assert.Equal(t, "WebServer", issuer.AdcsTemplateName)
@@ -116,7 +116,7 @@ func TestGetIssuerRoutesToClusterAdcsIssuer(t *testing.T) {
 	f := newTestFactory(t, clusterIssuer, secret)
 
 	for _, kind := range []string{"clusteradcsissuer", "ClusterAdcsIssuer"} {
-		issuer, err := f.GetIssuer(context.Background(), cmmeta.ObjectReference{Kind: kind, Name: "my-cluster-issuer"}, "default")
+		issuer, err := f.GetIssuer(context.Background(), cmmeta.IssuerReference{Kind: kind, Name: "my-cluster-issuer"}, "default")
 		assert.NoError(t, err)
 		assert.NotNil(t, issuer)
 		assert.Equal(t, "WebServer", issuer.AdcsTemplateName)
@@ -126,7 +126,7 @@ func TestGetIssuerRoutesToClusterAdcsIssuer(t *testing.T) {
 func TestGetAdcsIssuerNotFound(t *testing.T) {
 	f := newTestFactory(t)
 
-	issuer, err := f.GetIssuer(context.Background(), cmmeta.ObjectReference{Kind: "adcsissuer", Name: "missing"}, "default")
+	issuer, err := f.GetIssuer(context.Background(), cmmeta.IssuerReference{Kind: "adcsissuer", Name: "missing"}, "default")
 
 	assert.Nil(t, issuer)
 	assert.Error(t, err)
@@ -143,7 +143,7 @@ func TestGetAdcsIssuerEmptyCABundle(t *testing.T) {
 	secret := validSecret("creds", "default")
 	f := newTestFactory(t, adcsIssuer, secret)
 
-	issuer, err := f.GetIssuer(context.Background(), cmmeta.ObjectReference{Kind: "adcsissuer", Name: "my-issuer"}, "default")
+	issuer, err := f.GetIssuer(context.Background(), cmmeta.IssuerReference{Kind: "adcsissuer", Name: "my-issuer"}, "default")
 
 	assert.Nil(t, issuer)
 	assert.EqualError(t, err, "CA Bundle required")
@@ -161,7 +161,7 @@ func TestGetAdcsIssuerInvalidCABundle(t *testing.T) {
 	secret := validSecret("creds", "default")
 	f := newTestFactory(t, adcsIssuer, secret)
 
-	issuer, err := f.GetIssuer(context.Background(), cmmeta.ObjectReference{Kind: "adcsissuer", Name: "my-issuer"}, "default")
+	issuer, err := f.GetIssuer(context.Background(), cmmeta.IssuerReference{Kind: "adcsissuer", Name: "my-issuer"}, "default")
 
 	assert.Nil(t, issuer)
 	assert.EqualError(t, err, "error loading ADCS CA bundle")
@@ -170,7 +170,7 @@ func TestGetAdcsIssuerInvalidCABundle(t *testing.T) {
 func TestGetClusterAdcsIssuerNotFound(t *testing.T) {
 	f := newTestFactory(t)
 
-	issuer, err := f.GetIssuer(context.Background(), cmmeta.ObjectReference{Kind: "clusteradcsissuer", Name: "missing"}, "default")
+	issuer, err := f.GetIssuer(context.Background(), cmmeta.IssuerReference{Kind: "clusteradcsissuer", Name: "missing"}, "default")
 
 	assert.Nil(t, issuer)
 	assert.Error(t, err)
@@ -187,7 +187,7 @@ func TestGetClusterAdcsIssuerEmptyCABundle(t *testing.T) {
 	secret := validSecret("creds", "cluster-ns")
 	f := newTestFactory(t, clusterIssuer, secret)
 
-	issuer, err := f.GetIssuer(context.Background(), cmmeta.ObjectReference{Kind: "clusteradcsissuer", Name: "my-cluster-issuer"}, "default")
+	issuer, err := f.GetIssuer(context.Background(), cmmeta.IssuerReference{Kind: "clusteradcsissuer", Name: "my-cluster-issuer"}, "default")
 
 	assert.Nil(t, issuer)
 	assert.EqualError(t, err, "CA Bundle required")
@@ -205,7 +205,7 @@ func TestGetClusterAdcsIssuerInvalidCABundle(t *testing.T) {
 	secret := validSecret("creds", "cluster-ns")
 	f := newTestFactory(t, clusterIssuer, secret)
 
-	issuer, err := f.GetIssuer(context.Background(), cmmeta.ObjectReference{Kind: "clusteradcsissuer", Name: "my-cluster-issuer"}, "default")
+	issuer, err := f.GetIssuer(context.Background(), cmmeta.IssuerReference{Kind: "clusteradcsissuer", Name: "my-cluster-issuer"}, "default")
 
 	assert.Nil(t, issuer)
 	assert.EqualError(t, err, "error loading ADCS CA bundle")
